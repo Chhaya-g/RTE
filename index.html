@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Rich Text Editor</title>
+  <!-- Loading DOMPurify locally for HTML sanitization in offline use -->
+  <script src="purify.min.js"></script>
+  <script src="mammoth.browser.js"></script> 
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Full-featured rich text editor instance (first instance) -->
+  <div class="rte" id="editor1" data-config='{
+    "toolbar": {
+      "basic": true,
+      "fontSize": true,
+      "fontFamily": true,
+      "alignment": {"Left":true, "Right":true, "Justify":true, "Center":true},
+      "list": true,
+      "media":true,
+      "indentOutdent": {"indent":true, "outdent":true},
+      "table": true,
+      "clipboard": { "cut": true, "copy": true, "paste": true },
+      "history": { "undo": true, "redo": true },
+      "misc": { "fontColor": true, "highlight": true, "dateTime": true, "symbols": true },
+      "superscriptSubscript": true
+    },
+    "submit": true,
+    "validations": {
+      "required": true
+    },
+    "dimensions": {
+      "width": "600px",
+      "height": "200px"
+    },
+    "clearOnRefresh": true
+  }'></div>
+  
+  <!--
+  Commented out additional instances and paste button as requested.
+  
+  <div style="display: flex; justify-content: center; margin: 20px 0;">
+    <button id="pasteFromAboveBtn" style="padding:8px 14px; font-size:14px; cursor:pointer;">
+      Paste from Above
+    </button>
+  </div>
+  
+  <div class="rte" id="editor2" data-config='{
+    "toolbar": {
+      "basic": true,
+      "fontSize": true,
+      "alignment": true,
+      "list": true,
+      "media": false,
+      "table": false,
+      "clipboard": { "cut": false, "copy": false, "paste": false },
+      "history": { "undo": false, "redo": false },
+      "misc": { "fontColor": false, "highlight": false, "dateTime": false, "symbols": false },
+      "superscriptSubscript": false
+    },
+    "submit": true,
+    "validations": {
+      "required": false
+    },
+    "dimensions": {
+      "width": "400px",
+      "height": "150px"
+    },
+    "clearOnRefresh": true
+  }'></div>
+  
+  <div class="rte" id="editor3" data-config='{"clearOnRefresh": true}'></div>
+  -->
+  
+  <!-- Include the RichTextEditor class -->
+  <script src="RichTextEditor.js"></script>
+  
+  <!-- Inline JS code to load all RTE instances -->
+  <script>
+    // Global array to hold all instances.
+    window.rteInstances = [];
+   
+    document.addEventListener("DOMContentLoaded", function(){
+      document.querySelectorAll('.rte').forEach(el => {
+        let config = {};
+        try {
+          config = JSON.parse(el.getAttribute('data-config'));
+        } catch(e) {
+          console.warn("Invalid config; using defaults.");
+        }
+        let rte = new RichTextEditor(el, config);
+        rte.init();
+        window.rteInstances.push(rte);
+      });
+      
+      // The "Paste from Above" button code is commented out for now.
+      /*
+      const pasteBtn = document.getElementById('pasteFromAboveBtn');
+      if (pasteBtn) {
+        pasteBtn.addEventListener('click', function() {
+          const editor1 = window.rteInstances.find(inst => inst.container.id === 'editor1');
+          const editor2 = window.rteInstances.find(inst => inst.container.id === 'editor2');
+          if (!editor1 || !editor2) {
+            alert("Editor1 or Editor2 instance not found!");
+            return;
+          }
+          const contentAbove = editor1.getContent();
+          editor2.editorEl.innerHTML = contentAbove;
+          editor2.updateCharCount();
+        });
+      }
+      */
+    });
+    
+    // Global click handler to close all dropdowns when clicking outside.
+    document.addEventListener("click", function() {
+      window.rteInstances && window.rteInstances.forEach(rte => rte.closeAllDropdowns());
+    });
+  </script>
+</body>
+</html>

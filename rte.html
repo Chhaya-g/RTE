@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rich Text Editor</title>
+  <!-- Load DOMPurify locally for sanitizing pasted HTML -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.4.0/purify.min.js"></script>
+</head>
+<body style="background-color:#e5e5e5; font-family:Arial, sans-serif; margin:0; padding:20px;">
+
+  <div style="max-width:600px; margin:auto; background-color:#ffffff; padding:20px; border:1px solid #ccc; border-radius:5px; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+    <h2 style="text-align:center; color:#333; font-size:22px; margin-bottom:15px;">Rich Text Editor</h2>
+    
+    <!-- Toolbar: Compact inline-flex container with uniform, toned-down icons -->
+    <div style="display:inline-flex; flex-wrap:wrap; justify-content:center; gap:4px; margin-bottom:10px;">
+      <!-- Date & Time -->
+      <button title="Insert Date & Time" onclick="insertDateTime()" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">🕒</button>
+      <!-- Undo / Redo -->
+      <button title="Undo" onclick="document.execCommand('undo', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">↶</button>
+      <button title="Redo" onclick="document.execCommand('redo', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">↷</button>
+      <!-- Cut, Copy, Paste, Delete, Search -->
+      <button title="Cut" onclick="document.execCommand('cut', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">✂️</button>
+      <button title="Copy" onclick="copyText()" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">📄</button>
+      <button title="Paste (Plain Text)" onclick="pasteText()" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">📋</button>
+      <button title="Delete" onclick="document.execCommand('delete', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">⌫</button>
+      <button title="Search" onclick="searchText()" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">🔍</button>
+      <!-- Alignment -->
+      <button title="Align Left" onclick="document.execCommand('justifyLeft', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">⇤</button>
+      <button title="Align Center" onclick="document.execCommand('justifyCenter', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">⇆</button>
+      <button title="Align Right" onclick="document.execCommand('justifyRight', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">⇥</button>
+      <button title="Justify" onclick="document.execCommand('justifyFull', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">≡</button>
+      <!-- Text Styles -->
+      <button title="Bold" onclick="document.execCommand('bold', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; font-weight:bold; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">B</button>
+      <button title="Italic" onclick="document.execCommand('italic', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; font-style:italic; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">I</button>
+      <button title="Underline" onclick="document.execCommand('underline', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; text-decoration:underline; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">U</button>
+      <button title="Strikethrough" onclick="document.execCommand('strikethrough', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; text-decoration:line-through; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">S</button>
+      <!-- Case Transformation -->
+      <button title="Uppercase" onclick="transformText('uppercase')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">A↑</button>
+      <button title="Lowercase" onclick="transformText('lowercase')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">a↓</button>
+      <!-- Font Color -->
+      <span title="Font Color" style="display:inline-flex; align-items:center; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; padding:2px; cursor:pointer;">
+        🎨
+        <input type="color" id="fontColor" onchange="applyFontColor(this.value)" style="width:20px; height:20px; margin-left:2px; border:none; cursor:pointer;">
+      </span>
+      <!-- Highlighter -->
+      <span title="Highlight" style="display:inline-flex; align-items:center; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; padding:2px; cursor:pointer;">
+        🖌
+        <input type="color" id="highlightColor" onchange="applyHighlightColor(this.value)" style="width:20px; height:20px; margin-left:2px; border:none; cursor:pointer;">
+      </span>
+      <!-- Indentation -->
+      <button title="Indent" onclick="document.execCommand('indent', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">➞</button>
+      <button title="Outdent" onclick="document.execCommand('outdent', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">➜</button>
+      <!-- Insert Symbols -->
+      <button title="Insert ©" onclick="insertSymbol('©')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">©</button>
+      <button title="Insert ™" onclick="insertSymbol('™')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">™</button>
+      <button title="Insert ✓" onclick="insertSymbol('✓')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">✓</button>
+      <!-- Font Size Dropdown -->
+      <select title="Font Size" onchange="document.execCommand('fontSize', false, this.value)" style="margin:2px; padding:3px; font-size:14px; border:1px solid #bbb; border-radius:3px; cursor:pointer;">
+        <option value="" disabled selected>Font Size</option>
+        <option value="1">Small</option>
+        <option value="3">Normal</option>
+        <option value="5">Large</option>
+        <option value="7">Extra Large</option>
+      </select>
+      <!-- Font Family Dropdown -->
+      <select title="Font Family" onchange="document.execCommand('fontName', false, this.value)" style="margin:2px; padding:3px; font-size:14px; border:1px solid #bbb; border-radius:3px; cursor:pointer;">
+        <option value="" disabled selected>Font Family</option>
+        <option value="Arial">Arial</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Georgia">Georgia</option>
+      </select>
+      <!-- Superscript / Subscript -->
+      <button title="Superscript" onclick="document.execCommand('superscript', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">x²</button>
+      <button title="Subscript" onclick="document.execCommand('subscript', false, null)" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">x₂</button>
+      <!-- Media Insertion: Each media type has a button group with a down arrow for options -->
+      <!-- Image -->
+      <div style="position:relative; display:inline-flex; align-items:center; margin:2px;">
+        <button title="Insert Image" onclick="toggleMediaDropdown('image')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">🖼️</button>
+        <button onclick="toggleMediaDropdown('image')" style="width:16px; height:16px; padding:0; font-size:12px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">▾</button>
+        <div id="dropdown_image" style="display:none; position:absolute; top:36px; left:0; background:#fff; border:1px solid #bbb; border-radius:3px; z-index:100;">
+          <div style="padding:4px; cursor:pointer;" onclick="document.getElementById('fileImage').click(); toggleMediaDropdown('image')" >Browse</div>
+          <div style="padding:4px; cursor:pointer;" onclick="insertMediaURL('image'); toggleMediaDropdown('image')" >Insert via URL</div>
+        </div>
+      </div>
+      <!-- PDF -->
+      <div style="position:relative; display:inline-flex; align-items:center; margin:2px;">
+        <button title="Insert PDF" onclick="toggleMediaDropdown('pdf')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">📕</button>
+        <button onclick="toggleMediaDropdown('pdf')" style="width:16px; height:16px; padding:0; font-size:12px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">▾</button>
+        <div id="dropdown_pdf" style="display:none; position:absolute; top:36px; left:0; background:#fff; border:1px solid #bbb; border-radius:3px; z-index:100;">
+          <div style="padding:4px; cursor:pointer;" onclick="document.getElementById('filePDF').click(); toggleMediaDropdown('pdf')" >Browse</div>
+          <div style="padding:4px; cursor:pointer;" onclick="insertMediaURL('pdf'); toggleMediaDropdown('pdf')" >Insert via URL</div>
+        </div>
+      </div>
+      <!-- DOC -->
+      <div style="position:relative; display:inline-flex; align-items:center; margin:2px;">
+        <button title="Insert DOC" onclick="toggleMediaDropdown('doc')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">📄</button>
+        <button onclick="toggleMediaDropdown('doc')" style="width:16px; height:16px; padding:0; font-size:12px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">▾</button>
+        <div id="dropdown_doc" style="display:none; position:absolute; top:36px; left:0; background:#fff; border:1px solid #bbb; border-radius:3px; z-index:100;">
+          <div style="padding:4px; cursor:pointer;" onclick="document.getElementById('fileDOC').click(); toggleMediaDropdown('doc')" >Browse</div>
+          <div style="padding:4px; cursor:pointer;" onclick="insertMediaURL('doc'); toggleMediaDropdown('doc')" >Insert via URL</div>
+        </div>
+      </div>
+      <!-- MP4 -->
+      <div style="position:relative; display:inline-flex; align-items:center; margin:2px;">
+        <button title="Insert MP4" onclick="toggleMediaDropdown('mp4')" style="width:30px; height:30px; padding:4px; font-size:14px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">🎞️</button>
+        <button onclick="toggleMediaDropdown('mp4')" style="width:16px; height:16px; padding:0; font-size:12px; border:1px solid #bbb; border-radius:3px; background:#f2f2f2; cursor:pointer;">▾</button>
+        <div id="dropdown_mp4" style="display:none; position:absolute; top:36px; left:0; background:#fff; border:1px solid #bbb; border-radius:3px; z-index:100;">
+          <div style="padding:4px; cursor:pointer;" onclick="document.getElementById('fileMP4').click(); toggleMediaDropdown('mp4')" >Browse</div>
+          <div style="padding:4px; cursor:pointer;" onclick="insertMediaURL('mp4'); toggleMediaDropdown('mp4')" >Insert via URL</div>
+        </div>
+      </div>
+      <!-- List Style Dropdown with Symbols -->
+      <select title="List Style" onchange="applyListStyle(this.value)" style="margin:2px; padding:3px; font-size:14px; border:1px solid #bbb; border-radius:3px; cursor:pointer;">
+        <option value="" disabled selected>List Style</option>
+        <option value="ul">•</option>
+        <option value="ol-roman">Ⅰ</option>
+        <option value="ol-alpha-upper">A</option>
+        <option value="ol-alpha-lower">a</option>
+      </select>
+    </div>
+    
+    <!-- Hidden file inputs for media attachments -->
+    <input type="file" id="fileImage" accept="image/*" style="display:none" onchange="handleFileInput(event, 'image')">
+    <input type="file" id="filePDF" accept="application/pdf" style="display:none" onchange="handleFileInput(event, 'pdf')">
+    <input type="file" id="fileDOC" accept="application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="handleFileInput(event, 'doc')">
+    <input type="file" id="fileMP4" accept="video/mp4" style="display:none" onchange="handleFileInput(event, 'mp4')">
+    
+    <!-- Editor container with character count -->
+    <div style="position:relative; margin-top:20px;">
+      <div contentEditable="true" id="editor" onkeyup="updateCharCount()" style="width:100%; min-height:200px; max-height:400px; padding:12px; font-size:14px; color:#333; background-color:#f9f9f9; border:2px solid #ccc; border-radius:5px; box-sizing:border-box; overflow-y:auto; word-wrap:break-word;"></div>
+      <span id="charCount" style="position:absolute; bottom:5px; right:10px; font-size:12px; color:#666;">0 characters</span>
+    </div>
+    
+    <button onclick="previewText()" style="display:block; width:100%; padding:12px 0; background-color:#003366; color:white; border:none; border-radius:5px; font-size:16px; cursor:pointer; margin-top:20px; font-weight:bold;">Preview</button>
+    
+    <!-- Preview area with updated CSS to prevent overflow -->
+    <div id="preview" style="margin-top:20px; padding:12px; border:1px solid #ccc; word-wrap:break-word; overflow-wrap:break-word; overflow:auto;"></div>
+  </div>
+  
+  <script>
+    // Global array for media attachments.
+    let attachments = [];
+    
+    // Toggle media dropdown for a given type.
+    function toggleMediaDropdown(type) {
+      const dropdown = document.getElementById("dropdown_" + type);
+      dropdown.style.display = (dropdown.style.display === "block") ? "none" : "block";
+    }
+    
+    // PASTE HANDLING
+    document.getElementById('editor').addEventListener('paste', function(e) {
+      e.preventDefault();
+      let clipboardData = e.clipboardData || window.clipboardData;
+      let htmlData = clipboardData.getData('text/html');
+      if (htmlData) {
+        let cleanHTML = DOMPurify.sanitize(htmlData, {
+          ALLOWED_TAGS: ['a','b','i','u','em','strong','p','br','div','span','ul','ol','li','table','tr','td','th','thead','tbody','tfoot','h1','h2','h3','h4','h5','h6'],
+          ALLOWED_ATTR: ['style','class','href','target']
+        });
+        document.execCommand('insertHTML', false, cleanHTML);
+      } else {
+        let textData = clipboardData.getData('text/plain');
+        document.execCommand('insertText', false, textData);
+      }
+    });
+    
+    // TOOLBAR FUNCTIONS
+    function insertDateTime() {
+      const now = new Date();
+      document.execCommand('insertText', false, now.toLocaleString());
+    }
+    
+    function transformText(caseType) {
+      const selection = window.getSelection();
+      if (!selection.rangeCount) return;
+      const range = selection.getRangeAt(0);
+      const selectedText = range.toString();
+      const transformedText = (caseType === 'uppercase') ? selectedText.toUpperCase() : selectedText.toLowerCase();
+      document.execCommand('insertText', false, transformedText);
+    }
+    
+    function applyHighlightColor(color) {
+      document.execCommand('hiliteColor', false, color);
+    }
+    
+    function applyFontColor(color) {
+      document.execCommand('foreColor', false, color);
+    }
+    
+    function insertSymbol(symbol) {
+      document.execCommand('insertText', false, symbol);
+    }
+    
+    function insertLink() {
+      const url = prompt("Enter the URL", "http://");
+      if (url) document.execCommand('createLink', false, url);
+    }
+    
+    // Media insertion via URL.
+    function insertMediaURL(mediaType) {
+      const url = prompt("Enter the " + mediaType.toUpperCase() + " URL:", "http://");
+      if (url) {
+        if (mediaType === "image") {
+          document.execCommand('insertImage', false, url);
+        } else if (mediaType === "mp4") {
+          document.execCommand('insertHTML', false, `<video controls style="max-width:100%;"><source src="${url}" type="video/mp4">Your browser does not support the video tag.</video>`);
+        } else if (mediaType === "pdf" || mediaType === "doc") {
+          document.execCommand('insertHTML', false, `<a href="${url}" target="_blank" download>${mediaType.toUpperCase()} File</a>`);
+        }
+      }
+    }
+    
+    // Handle file input (Browse option) and insert a collapsed attachment into the editor.
+    function handleFileInput(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        attachments.push({ type: type, dataURL: e.target.result, filename: file.name });
+        let collapseHTML = `<details style="margin-bottom:10px;"><summary>${type.toUpperCase()} - ${file.name}</summary>`;
+        if (type === 'image') {
+          collapseHTML += `<a href="${e.target.result}" download="${file.name}"><img src="${e.target.result}" style="max-width:100%; height:auto;"></a>`;
+        } else if (type === 'mp4') {
+          collapseHTML += `<a href="${e.target.result}" download="${file.name}"><video controls style="max-width:100%;"><source src="${e.target.result}" type="video/mp4">Your browser does not support the video tag.</video></a>`;
+        } else if (type === 'pdf') {
+          collapseHTML += `<a href="${e.target.result}" download="${file.name}"><embed src="${e.target.result}" type="application/pdf" width="100%" height="300px"></a>`;
+        } else if (type === 'doc') {
+          collapseHTML += `<a href="${e.target.result}" download="${file.name}">Download ${file.name}</a>`;
+        }
+        collapseHTML += `</details>`;
+        document.execCommand('insertHTML', false, collapseHTML);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+    
+    // List style: Bullets/Numbering with symbol options.
+    function applyListStyle(value) {
+      if (value === "ul") {
+         document.execCommand('insertUnorderedList', false, null);
+      } else if (value === "ol-roman") {
+         document.execCommand('insertOrderedList', false, null);
+         let ol = document.querySelector('#editor ol:last-of-type');
+         if (ol) ol.style.listStyleType = "upper-roman";
+      } else if (value === "ol-alpha-upper") {
+         document.execCommand('insertOrderedList', false, null);
+         let ol = document.querySelector('#editor ol:last-of-type');
+         if (ol) ol.style.listStyleType = "upper-alpha";
+      } else if (value === "ol-alpha-lower") {
+         document.execCommand('insertOrderedList', false, null);
+         let ol = document.querySelector('#editor ol:last-of-type');
+         if (ol) ol.style.listStyleType = "lower-alpha";
+      }
+    }
+    
+    // SEARCH FUNCTION
+    function searchText() {
+      const searchTerm = prompt("Enter text to search:");
+      if (searchTerm) {
+        if (!window.find(searchTerm)) {
+          alert("Text not found!");
+        }
+      }
+    }
+    
+    // COPY/PASTE FUNCTIONS using Clipboard API with temporary message.
+    function showTemporaryMessage(message) {
+      let msgDiv = document.createElement('div');
+      msgDiv.innerText = message;
+      msgDiv.style.position = "fixed";
+      msgDiv.style.top = "10px";
+      msgDiv.style.right = "10px";
+      msgDiv.style.background = "rgba(0,0,0,0.7)";
+      msgDiv.style.color = "white";
+      msgDiv.style.padding = "5px 10px";
+      msgDiv.style.borderRadius = "4px";
+      msgDiv.style.fontSize = "14px";
+      msgDiv.style.zIndex = 1000;
+      document.body.appendChild(msgDiv);
+      setTimeout(function() {
+        document.body.removeChild(msgDiv);
+      }, 2000);
+    }
+    
+    function copyText() {
+      const selectedText = window.getSelection().toString();
+      if (selectedText) {
+        navigator.clipboard.writeText(selectedText)
+          .then(() => showTemporaryMessage("Copied!"))
+          .catch(err => showTemporaryMessage("Copy failed: " + err));
+      } else {
+        showTemporaryMessage("No text selected!");
+      }
+    }
+    
+    function pasteText() {
+      navigator.clipboard.readText()
+        .then(text => {
+          document.execCommand('insertText', false, text);
+        })
+        .catch(err => showTemporaryMessage("Paste failed: " + err));
+    }
+    
+    // PREVIEW FUNCTION: Displays editor content and attachments.
+    function previewText() {
+      const editorContent = document.getElementById('editor').innerHTML;
+      let previewHTML = '<div>' + editorContent + '</div>';
+      if (attachments.length > 0) {
+        previewHTML += '<hr><h3>Media Attachments</h3>';
+        attachments.forEach(function(att) {
+          previewHTML += '<details style="margin-bottom:10px;"><summary>' + att.type.toUpperCase() + ' - ' + att.filename + '</summary>';
+          if (att.type === 'image') {
+            previewHTML += '<a href="' + att.dataURL + '" download="' + att.filename + '"><img src="' + att.dataURL + '" style="max-width:100%; height:auto;"></a>';
+          } else if (att.type === 'mp4') {
+            previewHTML += '<a href="' + att.dataURL + '" download="' + att.filename + '"><video controls style="max-width:100%;"><source src="' + att.dataURL + '" type="video/mp4">Your browser does not support the video tag.</video></a>';
+          } else if (att.type === 'pdf') {
+            previewHTML += '<a href="' + att.dataURL + '" download="' + att.filename + '"><embed src="' + att.dataURL + '" type="application/pdf" width="100%" height="300px"></a>';
+          } else if (att.type === 'doc') {
+            previewHTML += '<a href="' + att.dataURL + '" download="' + att.filename + '">Download ' + att.filename + '</a>';
+          }
+          previewHTML += '</details>';
+        });
+      }
+      document.getElementById('preview').innerHTML = previewHTML;
+    }
+    
+    // CHARACTER COUNT FUNCTION
+    function updateCharCount() {
+      const editorText = document.getElementById('editor').innerText;
+      document.getElementById('charCount').innerText = editorText.length + " characters";
+    }
+  </script>
+</body>
+</html>
+

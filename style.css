@@ -1,0 +1,264 @@
+/* Global Styles */
+body {
+  background-color: #e5e5e5;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+/* Editor Container - full width */
+.rte-container {
+  width: 100%;           /* UPDATED: changed to 100% */
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #fff;
+  overflow: visible;     /* Allow dropdown menus to be visible */
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Toolbar */
+.toolbar {
+  background: #f2f2f2;
+  border-bottom: 1px solid #bbb;
+  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Toolbar Buttons */
+.btn {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  font-size: 14px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Color Picker */
+.color-picker {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #fff;
+  padding: 2px;
+  cursor: pointer;
+}
+.color-picker input[type="color"] {
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Dropdown Selects */
+.dropdown {
+  margin: 2px;
+  padding: 3px;
+  font-size: 14px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* Media Group */
+.media-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 2px;
+}
+
+/* Dropdown Button */
+.dropdown-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 12px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 30px;
+  left: 0;
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  z-index: 100;
+}
+.dropdown-menu .dropdown-item {
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* Hidden Elements */
+.hidden {
+  display: none;
+}
+
+/* Editor Wrapper (auto-resizable based on content) - UPDATED: auto-grow */
+.editor-wrapper {
+  width: 100%;
+  min-height: 200px;
+  max-height: calc(100vh - 100px);  /* UPDATED: grow until near screen height */
+  overflow-y: auto;
+  /* Remove the resize: both property so the growth is automatic */
+  /* UPDATED: We'll auto-resize via JS instead of manual dragging */
+  box-sizing: border-box;
+}
+
+/* Editor Area */
+.editor {
+  width: 100%;
+  min-height: 100%;   /* Ensure it fills its container */
+  padding: 8px;
+  outline: none;
+  box-sizing: border-box;
+  overflow-wrap: break-word;    /* UPDATED: prevent text cutoff */
+  word-wrap: break-word;         /* fallback for older browsers */
+}
+
+/* Footer (fixed at bottom of container) */
+.footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #f2f2f2;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Character Count */
+.charCount {
+  font-size: 12px;
+  color: #666;
+}
+
+/* Preview Button */
+.submit-btn {
+  padding: 8px 12px;
+  background-color: #003366;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Floating Preview Bubble */
+.preview-bubble {
+  display: none;
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 600px;
+  max-height: 70%;
+  overflow-y: auto;
+  background-color: #fff;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+  padding: 20px;
+  z-index: 1000;
+}
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+.preview-header span {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+.close-btn {
+  background-color: #ccc;
+  color: #333;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Custom counter for nested ordered lists */
+ol.custom-counter {
+  counter-reset: list;
+  list-style: none;
+  margin-left: 20px;
+}
+ol.custom-counter li {
+  position: relative;
+  counter-increment: list;
+  margin-left: 20px;
+}
+ol.custom-counter li:before {
+  content: counters(list, ".") ". ";
+  position: absolute;
+  left: -20px;
+  width: 20px;
+  text-align: right;
+}
+/* For browsers that support ::marker and fallback using :before */
+ul.ul-arrow {
+  list-style: none;
+  padding-left: 1.5em;
+  position: relative;
+}
+ul.ul-arrow li {
+  position: relative;
+}
+ul.ul-arrow li::marker,
+ul.ul-arrow li:before {
+  content: "➤ ";
+  position: absolute;
+  left: -1.5em;
+}
+
+ul.ul-diamond {
+  list-style: none;
+  padding-left: 1.5em;
+  position: relative;
+}
+ul.ul-diamond li {
+  position: relative;
+}
+ul.ul-diamond li::marker,
+ul.ul-diamond li:before {
+  content: "♦ ";
+  position: absolute;
+  left: -1.5em;
+}
+
